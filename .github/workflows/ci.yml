@@ -35,7 +35,7 @@ env:
   # own cross-session protocol, which no version promises to keep, so every behaviour the
   # relay relies on is tested against the real binary. Moved with infra's pin, as one step of
   # the bump checklist (docs/remote-view.md).
-  CLAUDE_CODE_VERSION: "2.1.311"
+  CLAUDE_CODE_VERSION: "2.1.332"
 
 jobs:
   test:
