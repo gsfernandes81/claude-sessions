@@ -52,7 +52,30 @@ The owner's decisions, in the session of 2026-11-01:
 
 ## The pin
 
-**Claude Code 2.1.311, fleet-wide.** The owner allowed 2.1.311 "if there are no known memory
+**Claude Code 2.1.332, fleet-wide, from infra's next base image** (owner, 2026-12-10: "the next
+stable version"). It is npm's `stable` dist-tag that day (`latest` 2.1.337, `next` 2.1.341).
+Checked that day:
+
+- **The tests**, step 2 below, on both CI runners (draft PR #20): `claude_peer`, `claude_bang`
+  and `claude_model` all pass against the real 2.1.332.
+- **The binaries compared**, 2.1.311 against 2.1.332, by their strings: the hook events and
+  `idle_prompt`, the three `CLAUDE_CODE_DISABLE_*` names, `CLAUDE_CODE_DISABLE_AGENT_VIEW` and
+  `disableAgentView`, `DISABLE_UPDATES`, `CLAUDE_SECURESTORAGE_CONFIG_DIR`,
+  `crossSessionInbound`, the messaging socket and token variables and every control request
+  below are in both; `peerProtocol` is still 1; `remote_control` and `tool_use_summary` have
+  the same shapes. `requiredMaximumVersion` is still enforced: a container capped at 2.1.311
+  refuses to start 2.1.332.
+- **The issue tracker.** No memory leak reported against 2.1.332. Its crash reports are Bun
+  1.4.6 on Windows and on x64 CPUs without AVX-512, and an embedded-ugrep segfault on Linux
+  x64 in 2.1.333, so none is on arm64 Linux. Two touch features the fleet does not use:
+  `sandbox.excludedCommands` from managed settings not applied (#113017), and `RemoteTrigger`
+  refused in headless `dontAsk` mode (#113114).
+- **Not measured:** RSS. A capped container cannot run it, and the drop-in directory is
+  read-only, so the first reading comes from the fleet after the deploy.
+
+No release of this repo is needed for it: nothing in the binary changed.
+
+**Claude Code 2.1.311, from 2026-10-27 to the 2.1.332 bump.** The owner allowed 2.1.311 "if there are no known memory
 leak issues or critical issues" (2026-11-01). Checked that day:
 
 - **The issue tracker.** 119 issues mention 2.1.311. None reports a memory leak in it; the open
@@ -87,6 +110,11 @@ to infra by agent mail on 2026-11-01. **A bump is a checklist**, run before the 
    messaging*). Locally, `CLAUDE_SESSIONS_TEST_CLAUDE=<new claude> cargo test --test
    claude_peer`.
 3. the protocol spike below, run against the new version, with the message shapes compared
+
+A container cannot run a newer claude than the one it is pinned to: managed settings'
+`requiredMaximumVersion` stops it, and `/etc/claude-code/managed-settings.d` is mounted
+read-only. So step 2 runs in CI, from a draft PR that moves only `CLAUDE_CODE_VERSION`, merged
+when infra's pin lands; step 3 compares the binaries' strings where it cannot drive them.
 
 ## The protocol, measured (2.1.311, 2026-11-01)
 
